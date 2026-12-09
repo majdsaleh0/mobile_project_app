@@ -2,16 +2,19 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 
 // One choice of tuning frequency on the reference screen.
+// onTap is what happens when the user picks it.
 class ReferenceOption extends StatelessWidget {
   final String title;
   final String description;
   final bool isSelected;
   final bool canEdit;
+  final void Function() onTap;
 
   const ReferenceOption({
     super.key,
     required this.title,
     required this.description,
+    required this.onTap,
     this.isSelected = false,
     this.canEdit = false,
   });
@@ -41,7 +44,7 @@ class ReferenceOption extends StatelessWidget {
         ),
         subtitle: Text(description),
         trailing: canEdit ? Icon(Icons.edit, size: 18) : null,
-        onTap: () {},
+        onTap: onTap,
       ),
     );
   }

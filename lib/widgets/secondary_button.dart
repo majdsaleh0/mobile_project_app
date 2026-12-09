@@ -8,8 +8,14 @@ import '../theme/app_colors.dart';
 class SecondaryButton extends StatelessWidget {
   final String label;
   final IconData icon;
+  final void Function() onPressed;
 
-  const SecondaryButton({super.key, required this.label, required this.icon});
+  const SecondaryButton({
+    super.key,
+    required this.label,
+    required this.icon,
+    required this.onPressed,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -17,7 +23,7 @@ class SecondaryButton extends StatelessWidget {
       width: double.infinity,
       height: 50,
       child: ElevatedButton(
-        onPressed: () {},
+        onPressed: onPressed,
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.card,
           foregroundColor: AppColors.pink,

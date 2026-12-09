@@ -1,14 +1,22 @@
 import 'package:flutter/material.dart';
+import '../data/app_texts.dart';
 import '../theme/app_colors.dart';
 
 // How far the string is from the note, in cents (-45 to 45).
 // The dot's place comes from two Expanded parts of the bar: the sharper
 // the string, the bigger the left part, so the dot moves right.
+// color: green when in tune, orange when not, grey before any note.
 class CentsBar extends StatelessWidget {
   final int cents;
   final String label;
+  final Color color;
 
-  const CentsBar({super.key, required this.cents, required this.label});
+  const CentsBar({
+    super.key,
+    required this.cents,
+    required this.label,
+    this.color = AppColors.inTune,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -17,6 +25,9 @@ class CentsBar extends StatelessWidget {
       child: Column(
         children: [
           Row(
+            // Always flat on the left and sharp on the right, also in
+            // Arabic (which otherwise lays rows out right to left).
+            textDirection: TextDirection.ltr,
             children: [
               Expanded(
                 flex: 50 + cents,
@@ -25,10 +36,7 @@ class CentsBar extends StatelessWidget {
               Container(
                 width: 12,
                 height: 12,
-                decoration: BoxDecoration(
-                  color: AppColors.inTune,
-                  shape: BoxShape.circle,
-                ),
+                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
               ),
               Expanded(
                 flex: 50 - cents,
@@ -38,10 +46,11 @@ class CentsBar extends StatelessWidget {
           ),
           SizedBox(height: 8),
           Row(
+            textDirection: TextDirection.ltr,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Flat ♭',
+                tr(context, 'flatSign'),
                 style: TextStyle(fontSize: 10, color: AppColors.textMuted),
               ),
               Text(
@@ -49,11 +58,11 @@ class CentsBar extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.inTune,
+                  color: color,
                 ),
               ),
               Text(
-                'Sharp ♯',
+                tr(context, 'sharpSign'),
                 style: TextStyle(fontSize: 10, color: AppColors.textMuted),
               ),
             ],

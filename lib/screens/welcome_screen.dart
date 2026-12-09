@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../data/app_state.dart';
+import '../data/app_texts.dart';
 import '../theme/app_colors.dart';
 import '../widgets/app_logo.dart';
 import '../widgets/choice_pill.dart';
@@ -22,7 +24,7 @@ class WelcomeScreen extends StatelessWidget {
 
           // Welcome, and the app's name in Arabic and English
           Text(
-            'Welcome to',
+            tr(context, 'welcomeTo'),
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium,
           ),
@@ -38,9 +40,7 @@ class WelcomeScreen extends StatelessWidget {
           ),
           SizedBox(height: 10),
           Text(
-            'The tuner made for the oud and the voice. Play a string or '
-            'sing a note, and Alsamee tells you the note in its Arabic name '
-            'and how close you are to it.',
+            tr(context, 'welcomeText'),
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium,
           ),
@@ -60,46 +60,67 @@ class WelcomeScreen extends StatelessWidget {
                 children: [
                   FeatureRow(
                     icon: Icons.music_note,
-                    text: 'Arabic note names, quarter tones included',
+                    text: tr(context, 'feature1'),
                   ),
                   SizedBox(height: 12),
                   FeatureRow(
                     icon: Icons.graphic_eq,
-                    text: 'Always the right octave: Karar or Jawab',
+                    text: tr(context, 'feature2'),
                   ),
                   SizedBox(height: 12),
-                  FeatureRow(
-                    icon: Icons.tune,
-                    text: 'Any tuning: 440, 415, 392 Hz or your own',
-                  ),
+                  FeatureRow(icon: Icons.tune, text: tr(context, 'feature3')),
                 ],
               ),
             ),
           ),
           SizedBox(height: 24),
 
-          // Language
+          // Language: tapping one changes appLanguage, and the whole app
+          // switches to it (see main.dart).
           Text(
-            'Choose your language',
+            tr(context, 'chooseLanguage'),
             style: Theme.of(context).textTheme.titleMedium,
           ),
           SizedBox(height: 10),
           Row(
             children: [
-              Expanded(child: ChoicePill(label: 'العربية', height: 48)),
+              Expanded(
+                child: GestureDetector(
+                  onTap: () {
+                    appLanguage.value = 'ar';
+                  },
+                  child: ChoicePill(
+                    label: 'العربية',
+                    isSelected: appLanguage.value == 'ar',
+                    height: 48,
+                  ),
+                ),
+              ),
               SizedBox(width: 12),
               Expanded(
-                child: ChoicePill(
-                  label: 'English',
-                  isSelected: true,
-                  height: 48,
+                child: GestureDetector(
+                  onTap: () {
+                    appLanguage.value = 'en';
+                  },
+                  child: ChoicePill(
+                    label: 'English',
+                    isSelected: appLanguage.value == 'en',
+                    height: 48,
+                  ),
                 ),
               ),
             ],
           ),
           SizedBox(height: 28),
 
-          PrimaryButton(label: 'Get started', icon: Icons.arrow_forward),
+          PrimaryButton(
+            label: tr(context, 'getStarted'),
+            icon: Icons.arrow_forward,
+            onPressed: () {
+              // Named route, registered in main.dart.
+              Navigator.pushNamed(context, '/login');
+            },
+          ),
         ],
       ),
     );
