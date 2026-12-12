@@ -19,7 +19,7 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  // The Form's key: through it we call validate() (like the course).
+  // The Form's key: through it we call validate()
   final formKey = GlobalKey<FormState>();
 
   // Read what the user typed.

@@ -27,9 +27,8 @@ its Arabic name, its octave, and how far the sound is from the note.
 - **Live note detection:** whatever note the user plays or sings, the app finds it through the microphone
 - **Arabic note names:** 17 notes in each octave, quarter tones included, over four octaves (Karar, Jawab, Jawab al-Jawab, Jawab Jawab al-Jawab)
 - **Tuning bar:** how many cents the sound is sharp ♯ or flat ♭; the name turns green when it is in tune
-- **Tuning frequency:** 440, 415 or 392 Hz, or the user's own number (340–445 Hz)
+- **Tuning frequency:** 440, 415 or 392 Hz
 - **Arabic and English:** in English the note names stay Arabic, written in Latin letters ("Sol nos bmol")
-- **Help:** a "How to use" button beside each feature
 - **Quiz:** the app listens for 10 seconds while the user sings or plays, then gives a score out of 10 for how close the notes were
 
 ## Milestone 1: UI and foundation
@@ -48,15 +47,14 @@ Every button works, and the screens are linked. There is no database yet
 | Log in | `screens/login_screen.dart` | Any email and password in the right format (a real email, 8+ characters) log in; goes to Home |
 | Sign up | `screens/sign_up_screen.dart` | Checks the form (password of 8+, both passwords the same, email not used); creates the account |
 | Home | `screens/tuner_screen.dart` | Start listening: the note, its octave and the tuning bar follow the microphone |
-| Tuning frequency | `screens/reference_screen.dart` | Opened from Home or Profile; 392 / 415 / 440 Hz or the user's own number |
+| Tuning frequency | `screens/reference_screen.dart` | Opened from Home or Profile; 392 / 415 / 440 Hz |
 | Quiz | `screens/quiz_screen.dart` | Listens for 10 seconds, then gives the score out of 10 |
 | Profile | `screens/profile_screen.dart` | Shows the user; changes tuning frequency and language; logs out |
 | Edit profile | `screens/edit_profile_screen.dart` | Changes the name and email |
 | Change password | `screens/change_password_screen.dart` | Checks the current password, then saves the new one |
 
 Home and Profile are switched with a bottom navigation bar
-(`screens/main_screen.dart`). The "How to use" buttons open a short help
-window on each screen.
+(`screens/main_screen.dart`).
 
 **To try the app,** log in with any email and a password of 8 or more
 characters. Checking them against saved accounts comes with the database.

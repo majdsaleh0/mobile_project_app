@@ -44,15 +44,8 @@ String octaveName(BuildContext context, int octave) {
 
 final Map<String, Map<String, String>> appTexts = {
   // ─── Shared ─────────────────────────────────────────────
-  'gotIt': {'en': 'Got it', 'ar': 'فهمت'},
   'ok': {'en': 'OK', 'ar': 'حسناً'},
-  'cancel': {'en': 'Cancel', 'ar': 'إلغاء'},
   'save': {'en': 'Save', 'ar': 'حفظ'},
-  'tapToLearn': {
-    'en': 'Tap here to learn how to use it',
-    'ar': 'اضغط هنا لمعرفة طريقة الاستخدام',
-  },
-  'howToUse': {'en': 'How to use', 'ar': 'طريقة الاستخدام'},
 
   // ─── Welcome ────────────────────────────────────────────
   'welcomeTo': {'en': 'Welcome to', 'ar': 'أهلاً بك في'},
@@ -157,26 +150,6 @@ final Map<String, Map<String, String>> appTexts = {
     'en': 'Please allow access to the microphone',
     'ar': 'يُرجى السماح بالوصول إلى الميكروفون',
   },
-  'tunerHelp': {
-    'en':
-        'Helps you tune your oud or your voice.\n'
-        'Tap "Start listening", then play one string or sing one note.\n'
-        'The note and its octave appear, and the bar shows whether you are '
-        'flat ♭ or sharp ♯.\n'
-        'Tune the string, or move your voice, until the dot stops in the '
-        'middle and the name turns green.\n'
-        'To change the tuning frequency, tap the button at the top of the '
-        'screen.\n'
-        '"Start quiz" gives you a score out of 10 for how close your notes '
-        'are.',
-    'ar':
-        'يساعدك على دوزنة عودك أو صوتك.\n'
-        'اضغط «بدء الاستماع» ثم اعزف وتراً واحداً أو غنِّ نغمة واحدة.\n'
-        'يظهر اسم النغمة وأوكتافها، ويُبيّن الشريط هل أنت منخفض ♭ أم حاد ♯.\n'
-        'اضبط الوتر أو صوتك حتى تقف النقطة في الوسط ويصبح الاسم أخضر.\n'
-        'لتغيير تردد الدوزان اضغط الزر في أعلى الشاشة.\n'
-        '«بدء الاختبار» يعطيك علامة من 10 على مدى قرب نغماتك.',
-  },
 
   // ─── Profile ────────────────────────────────────────────
   'profile': {'en': 'Profile', 'ar': 'الملف الشخصي'},
@@ -205,34 +178,9 @@ final Map<String, Map<String, String>> appTexts = {
     'en': 'Modern tuning — the international standard',
     'ar': 'الدوزان الحديث — المعيار الدولي',
   },
-  'ownTuning': {'en': 'Your own tuning', 'ar': 'دوزان خاص'},
-  'ownTuningDesc': {
-    'en': 'Type your own tuning frequency (340–445 Hz)',
-    'ar': 'اكتب تردد دوزانك بنفسك (340–445 Hz)',
-  },
-  'ownTuningTitle': {'en': 'Your tuning frequency', 'ar': 'تردد دوزانك'},
-  'ownTuningError': {
-    'en': 'Type a number from 340 to 445',
-    'ar': 'اكتب رقماً بين 340 و445',
-  },
-  'use': {'en': 'Use', 'ar': 'استخدام'},
   'referenceNote': {
     'en': 'The frequency you choose affects every note the tuner shows',
     'ar': 'يؤثر اختيار التردد على جميع النوتات المعروضة في الترنم',
-  },
-  'referenceHelp': {
-    'en':
-        'Every note is worked out from this frequency, so choose the one '
-        'your oud is tuned to: 440, 415 or 392.\n'
-        'If your tuning is different, tap the option with the pencil ✎ and '
-        'type its number (340 to 445).\n'
-        'The tuner and the quiz both use your choice.',
-    'ar':
-        'كل النغمات تُحسب من هذا التردد، فاختر الذي دوزنت عليه عودك: '
-        '440 أو 415 أو 392.\n'
-        'إن كان دوزانك مختلفاً، اضغط على الخيار الذي عليه القلم ✎ واكتب '
-        'رقمه (من 340 إلى 445).\n'
-        'يستخدم الترنم والاختبار اختيارك.',
   },
 
   // ─── Quiz ───────────────────────────────────────────────
@@ -244,18 +192,6 @@ final Map<String, Map<String, String>> appTexts = {
     'ar':
         'غنِّ أو اعزف لمدة 10 ثوانٍ. يستمع السميع إلى كل نغمة ويعطيك علامة '
         'من 10 على مدى قرب نغماتك.',
-  },
-  'quizHelp': {
-    'en':
-        'Tap "Start the quiz", then sing or play for 10 seconds.\n'
-        'Every note you make is compared with the closest Arabic note.\n'
-        'The closer your notes are, the higher your score: 10 means every '
-        'note was right on.',
-    'ar':
-        'اضغط «ابدأ الاختبار» ثم غنِّ أو اعزف لمدة 10 ثوانٍ.\n'
-        'تُقارن كل نغمة تصدرها بأقرب نغمة عربية.\n'
-        'كلما اقتربت نغماتك ارتفعت علامتك: 10 تعني أن كل النغمات كانت '
-        'مضبوطة.',
   },
   'startTheQuiz': {'en': 'Start the quiz', 'ar': 'ابدأ الاختبار'},
   'stop': {'en': 'Stop', 'ar': 'إيقاف'},

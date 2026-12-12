@@ -20,7 +20,7 @@ class PitchListener {
 
   // Sound quieter than this counts as silence, so the room's background
   // noise is not taken for a note.
-  static const double minVolume = 0.02;
+  static const double minVolume = 0.01;
 
   final AudioRecorder recorder = AudioRecorder();
   final PitchDetector detector = PitchDetector(

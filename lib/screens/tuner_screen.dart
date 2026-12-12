@@ -7,7 +7,6 @@ import '../models/note_reading.dart';
 import '../theme/app_colors.dart';
 import '../widgets/cents_bar.dart';
 import '../widgets/choice_pill.dart';
-import '../widgets/help_button.dart';
 import '../widgets/info_badge.dart';
 import '../widgets/primary_button.dart';
 import '../widgets/secondary_button.dart';
@@ -122,14 +121,6 @@ class _TunerScreenState extends State<TunerScreen> {
       body: ListView(
         padding: EdgeInsets.symmetric(horizontal: 20, vertical: 12),
         children: [
-          Center(
-            child: HelpButton(
-              label: tr(context, 'tapToLearn'),
-              title: tr(context, 'tuningWheel'),
-              message: tr(context, 'tunerHelp'),
-            ),
-          ),
-          SizedBox(height: 12),
           Center(
             child: InfoBadge(
               text: '${tr(context, 'reference')}: $referenceHz Hz',

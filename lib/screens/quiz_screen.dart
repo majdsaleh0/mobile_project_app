@@ -4,7 +4,6 @@ import '../data/app_texts.dart';
 import '../logic/note_finder.dart';
 import '../logic/pitch_listener.dart';
 import '../models/note_reading.dart';
-import '../widgets/help_button.dart';
 import '../widgets/primary_button.dart';
 import '../widgets/score_circle.dart';
 import '../widgets/secondary_button.dart';
@@ -136,14 +135,6 @@ class _QuizScreenState extends State<QuizScreen> {
       body: ListView(
         padding: EdgeInsets.all(24),
         children: [
-          Center(
-            child: HelpButton(
-              label: tr(context, 'tapToLearn'),
-              title: tr(context, 'quiz'),
-              message: tr(context, 'quizHelp'),
-            ),
-          ),
-          SizedBox(height: 16),
           Text(
             tr(context, 'quizIntro'),
             textAlign: TextAlign.center,
