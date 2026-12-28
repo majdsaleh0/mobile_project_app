@@ -48,12 +48,31 @@ class _ProfileScreenState extends State<ProfileScreen> {
       setState(() {
         referenceHz = chosen;
       });
+      await saveSettings();
     }
   }
 
   // English <-> Arabic. The whole app switches (see main.dart).
-  void switchLanguage() {
+  Future<void> switchLanguage() async {
     appLanguage.value = appLanguage.value == 'en' ? 'ar' : 'en';
+    await saveSettings();
+  }
+
+  // UPDATE: save the settings in the profile document  users/{uid},
+  // so they come back the next time the user logs in.
+  // update() changes only these two fields; the name and email stay.
+  Future<void> saveSettings() async {
+    try {
+      await userDoc.update({
+        'referenceHz': referenceHz,
+        'language': appLanguage.value,
+      });
+    } on FirebaseException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('${tr(context, 'databaseError')}: ${e.code}')),
+      );
+    }
   }
 
   // Opens a screen, then reads the profile again: the name may have
@@ -203,6 +222,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             child: Column(
               children: [
+                ProfileTile(
+                  icon: Icons.emoji_events_outlined,
+                  title: tr(context, 'myScores'),
+                  onTap: () {
+                    Navigator.pushNamed(context, '/scores');
+                  },
+                ),
+                Divider(color: AppColors.border, height: 1),
                 ProfileTile(
                   icon: Icons.edit_outlined,
                   title: tr(context, 'editProfile'),

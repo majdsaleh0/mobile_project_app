@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import '../data/app_state.dart';
 import '../data/app_texts.dart';
 import '../logic/validators.dart';
 import '../widgets/app_logo.dart';
@@ -35,10 +37,32 @@ class _LoginScreenState extends State<LoginScreen> {
 
     try {
       // Ask Firebase to check the email and password.
-      await FirebaseAuth.instance.signInWithEmailAndPassword(
-        email: email,
-        password: passwordController.text,
-      );
+      UserCredential userCredential = await FirebaseAuth.instance
+          .signInWithEmailAndPassword(
+            email: email,
+            password: passwordController.text,
+          );
+
+      // The unique ID of the user who just logged in.
+      String uid = userCredential.user!.uid;
+
+      // READ ONCE: get the profile  users/{uid}  to bring back the settings.
+      DocumentSnapshot<Map<String, dynamic>> snapshot =
+          await FirebaseFirestore.instance.collection('users').doc(uid).get();
+
+      if (snapshot.exists) {
+        // data() gives the document's fields as a Map.
+        Map<String, dynamic> data = snapshot.data()!;
+
+        // Accounts made before the settings were saved do not have these
+        // fields, so we only use them if they are there.
+        if (data['referenceHz'] != null) {
+          referenceHz = data['referenceHz'];
+        }
+        if (data['language'] != null) {
+          appLanguage.value = data['language']; // the whole app switches
+        }
+      }
 
       // After "await", make sure this screen is still open before using context.
       if (!mounted) return;
@@ -67,6 +91,12 @@ class _LoginScreenState extends State<LoginScreen> {
       }
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(message)),
+      );
+    } on FirebaseException catch (e) {
+      // Errors from Firestore (for example: permission-denied = check the rules).
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('${tr(context, 'databaseError')}: ${e.code}')),
       );
     }
   }

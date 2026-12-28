@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../data/app_texts.dart';
 import '../logic/note_finder.dart';
 import '../logic/pitch_listener.dart';
@@ -75,12 +77,47 @@ class _QuizScreenState extends State<QuizScreen> {
   }
 
   Future<void> finishQuiz() async {
+    // Already finished (the timer and the Stop button can both call this).
+    if (step != 'listening') return;
+
     timer?.cancel();
     await listener.stop();
     if (mounted) {
       setState(() {
         step = 'done';
       });
+    }
+
+    // Save the score only if at least one note was heard.
+    if (distances.isNotEmpty) {
+      await saveScore();
+    }
+  }
+
+  // CREATE: add() saves the score as a new document with an automatic ID,
+  // in this user's scores collection:  users/{uid}/scores
+  Future<void> saveScore() async {
+    try {
+      String uid = FirebaseAuth.instance.currentUser!.uid;
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(uid)
+          .collection('scores')
+          .add({
+            'score': score(),
+            'averageCents': averageDistance().round(),
+            'createdAt': FieldValue.serverTimestamp(),
+          });
+
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr(context, 'scoreSaved'))),
+      );
+    } on FirebaseException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('${tr(context, 'databaseError')}: ${e.code}')),
+      );
     }
   }
 

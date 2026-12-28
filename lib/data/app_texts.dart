@@ -243,4 +243,12 @@ final Map<String, Map<String, String>> appTexts = {
   'scoreGreat': {'en': 'Great job!', 'ar': 'أحسنت!'},
   'scoreGood': {'en': 'Good, keep practising', 'ar': 'جيد، واصل التمرين'},
   'scoreLow': {'en': 'Keep practising', 'ar': 'واصل التمرين'},
+  'scoreSaved': {'en': 'Your score was saved', 'ar': 'تم حفظ نتيجتك'},
+
+  // ─── My quiz scores ─────────────────────────────────────
+  'myScores': {'en': 'My quiz scores', 'ar': 'نتائج اختباراتي'},
+  'noScoresYet': {
+    'en': 'No scores yet. Take the quiz to add one.',
+    'ar': 'لا توجد نتائج بعد. قم بالاختبار لإضافة نتيجة.',
+  },
 };

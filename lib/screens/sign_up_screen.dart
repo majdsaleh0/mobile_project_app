@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../data/app_state.dart';
 import '../data/app_texts.dart';
 import '../logic/validators.dart';
 import '../widgets/app_logo.dart';
@@ -51,6 +52,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
         'name': name,
         'email': email,
         'createdAt': FieldValue.serverTimestamp(), // time from Firebase's server
+        // The settings: the frequency and the language chosen until now.
+        'referenceHz': referenceHz,
+        'language': appLanguage.value,
       });
 
       if (!mounted) return;

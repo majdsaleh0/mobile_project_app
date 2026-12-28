@@ -6,6 +6,7 @@ import 'data/app_state.dart';
 import 'screens/edit_profile_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/quiz_screen.dart';
+import 'screens/scores_screen.dart';
 import 'screens/sign_up_screen.dart';
 import 'screens/welcome_screen.dart';
 import 'theme/app_theme.dart';
@@ -51,6 +52,7 @@ class AlsameeApp extends StatelessWidget {
             '/signup': (context) => SignUpScreen(),
             '/quiz': (context) => QuizScreen(),
             '/editProfile': (context) => EditProfileScreen(),
+            '/scores': (context) => ScoresScreen(),
           },
         );
       },

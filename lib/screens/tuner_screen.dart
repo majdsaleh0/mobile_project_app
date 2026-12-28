@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../data/app_state.dart';
 import '../data/app_texts.dart';
 import '../logic/note_finder.dart';
@@ -67,6 +69,19 @@ class _TunerScreenState extends State<TunerScreen> {
       setState(() {
         referenceHz = chosen;
       });
+
+      // UPDATE: save the new frequency in the profile  users/{uid}.
+      try {
+        String uid = FirebaseAuth.instance.currentUser!.uid;
+        await FirebaseFirestore.instance.collection('users').doc(uid).update({
+          'referenceHz': referenceHz,
+        });
+      } on FirebaseException catch (e) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('${tr(context, 'databaseError')}: ${e.code}')),
+        );
+      }
     }
   }
 

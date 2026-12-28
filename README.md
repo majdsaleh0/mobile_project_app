@@ -51,20 +51,27 @@ Every button works, and the screens are linked:
 Home and Profile are switched with a bottom navigation bar
 (`screens/main_screen.dart`).
 
-## Milestone 3: accounts with Firebase
+## Milestone 3: accounts and database with Firebase
 
 The app is connected to a Firebase project (Android, with
 `flutterfire configure`). The accounts are kept by **Firebase
-Authentication**, and each user's name is saved in **Cloud Firestore**, in
-the document `users/{uid}`.
+Authentication**. **Cloud Firestore** keeps each user's data:
+
+```
+users/{uid}                 name, email, createdAt, referenceHz, language
+users/{uid}/scores/{id}     score, averageCents, createdAt   (one per quiz)
+```
 
 | Screen | File | What it does with Firebase |
 |---|---|---|
-| Sign up | `screens/sign_up_screen.dart` | Creates the account (email + password) and saves the name in Firestore |
-| Log in | `screens/login_screen.dart` | Checks the email and password; shows a message when they are wrong |
+| Sign up | `screens/sign_up_screen.dart` | Creates the account (email + password) and saves the name and settings in Firestore (`set`) |
+| Log in | `screens/login_screen.dart` | Checks the email and password, then reads the saved frequency and language (`get`) |
 | Reset password | `screens/reset_password_screen.dart` | "Forgot password?": Firebase emails a link to choose a new password |
-| Profile | `screens/profile_screen.dart` | Reads the name from Firestore; Change password sends the reset link; Log out signs out |
-| Edit profile | `screens/edit_profile_screen.dart` | Changes the name in Firestore |
+| Home | `screens/tuner_screen.dart` | Saves a new tuning frequency (`update`) |
+| Quiz | `screens/quiz_screen.dart` | Saves each score as a new document (`add`) |
+| My quiz scores | `screens/scores_screen.dart` | Shows the scores live (`snapshots` + `StreamBuilder`); the trash icon deletes one (`delete`) |
+| Profile | `screens/profile_screen.dart` | Reads the name (`get`); saves the frequency and language (`update`); Change password sends the reset link; Log out signs out |
+| Edit profile | `screens/edit_profile_screen.dart` | Changes the name in Firestore (`update`) |
 
 **To try the app,** sign up with an email and a password of 8 or more
 characters, then log in with them. Use an email you can open to receive the
