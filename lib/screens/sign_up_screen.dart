@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import '../data/app_state.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../data/app_texts.dart';
 import '../logic/validators.dart';
-import '../models/account.dart';
 import '../widgets/app_logo.dart';
 import '../widgets/app_text_field.dart';
 import '../widgets/primary_button.dart';
@@ -26,43 +26,67 @@ class _SignUpScreenState extends State<SignUpScreen> {
   TextEditingController passwordController = TextEditingController();
   TextEditingController confirmController = TextEditingController();
 
-  // True when the email already belongs to an account.
-  bool emailTaken = false;
+  // Creates the account (Authentication) and the profile (Firestore).
+  Future<void> signUp() async {
+    // Stop if any field is invalid.
+    if (!formKey.currentState!.validate()) return;
 
-  void signUp() {
-    setState(() {
-      emailTaken = false;
-    });
+    String name = nameController.text.trim();
+    String email = emailController.text.trim();
 
-    if (!formKey.currentState!.validate()) {
-      return;
-    }
+    try {
+      // 1) Authentication: create the account (email + password).
+      UserCredential userCredential = await FirebaseAuth.instance
+          .createUserWithEmailAndPassword(
+            email: email,
+            password: passwordController.text,
+          );
 
-    // One account per email.
-    String email = emailController.text.trim().toLowerCase();
-    for (Account account in accounts) {
-      if (account.email.toLowerCase() == email) {
-        setState(() {
-          emailTaken = true;
-        });
-        return;
+      // The unique ID Firebase gave this new user.
+      String uid = userCredential.user!.uid;
+
+      // 2) Firestore: save the profile in  users/{uid}.
+      // set() with the UID as the document ID = exactly one profile per user.
+      await FirebaseFirestore.instance.collection('users').doc(uid).set({
+        'name': name,
+        'email': email,
+        'createdAt': FieldValue.serverTimestamp(), // time from Firebase's server
+      });
+
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr(context, 'accountCreated'))),
+      );
+
+      // Go to the app and remove all previous screens.
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (context) => MainScreen()),
+        (route) => false,
+      );
+    } on FirebaseAuthException catch (e) {
+      // Errors from Authentication.
+      if (!mounted) return;
+      String message;
+      if (e.code == 'email-already-in-use') {
+        message = tr(context, 'emailTaken');
+      } else if (e.code == 'weak-password') {
+        message = tr(context, 'passwordShort');
+      } else if (e.code == 'invalid-email') {
+        message = tr(context, 'enterValidEmail');
+      } else {
+        message = '${tr(context, 'error')}: ${e.message}';
       }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message)),
+      );
+    } on FirebaseException catch (e) {
+      // Errors from Firestore (for example: permission-denied = check the rules).
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('${tr(context, 'databaseError')}: ${e.code}')),
+      );
     }
-
-    // Make the account, log in with it, and go to the app.
-    Account newAccount = Account(
-      name: nameController.text.trim(),
-      email: email,
-      password: passwordController.text,
-    );
-    accounts.add(newAccount);
-    currentUser = newAccount;
-
-    Navigator.pushAndRemoveUntil(
-      context,
-      MaterialPageRoute(builder: (context) => MainScreen()),
-      (route) => false,
-    );
   }
 
   @override
@@ -147,17 +171,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
               ],
             ),
           ),
-
-          // Only shown when the email already has an account.
-          if (emailTaken)
-            Container(
-              padding: EdgeInsets.only(top: 12),
-              child: Text(
-                tr(context, 'emailTaken'),
-                textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.redAccent),
-              ),
-            ),
           SizedBox(height: 24),
 
           PrimaryButton(

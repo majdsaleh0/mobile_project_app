@@ -23,7 +23,7 @@ its Arabic name, its octave, and how far the sound is from the note.
 
 ## Main features
 
-- **Account:** sign up, log in, profile with the user's settings, log out
+- **Account:** sign up, log in, reset a forgotten password, profile with the user's settings, log out (Firebase)
 - **Live note detection:** whatever note the user plays or sings, the app finds it through the microphone
 - **Arabic note names:** 17 notes in each octave, quarter tones included, over four octaves (Karar, Jawab, Jawab al-Jawab, Jawab Jawab al-Jawab)
 - **Tuning bar:** how many cents the sound is sharp ♯ or flat ♭; the name turns green when it is in tune
@@ -38,28 +38,40 @@ Home, Profile and Tuning frequency.
 
 ## Milestone 2: navigation and functions
 
-Every button works, and the screens are linked. There is no database yet
-(milestone 3): accounts and settings are kept only while the app is open.
+Every button works, and the screens are linked:
 
 | Screen | File | What works |
 |---|---|---|
 | Welcome | `screens/welcome_screen.dart` | Choosing Arabic or English switches the whole app; Get started opens Log in |
-| Log in | `screens/login_screen.dart` | Any email and password in the right format (a real email, 8+ characters) log in; goes to Home |
-| Sign up | `screens/sign_up_screen.dart` | Checks the form (password of 8+, both passwords the same, email not used); creates the account |
 | Home | `screens/tuner_screen.dart` | Start listening: the note, its octave and the tuning bar follow the microphone |
 | Tuning frequency | `screens/reference_screen.dart` | Opened from Home or Profile; 392 / 415 / 440 Hz |
 | Quiz | `screens/quiz_screen.dart` | Listens for 10 seconds, then gives the score out of 10 |
-| Profile | `screens/profile_screen.dart` | Shows the user; changes tuning frequency and language; logs out |
-| Edit profile | `screens/edit_profile_screen.dart` | Changes the name and email |
-| Change password | `screens/change_password_screen.dart` | Checks the current password, then saves the new one |
+| Profile | `screens/profile_screen.dart` | Changes tuning frequency and language |
 
 Home and Profile are switched with a bottom navigation bar
 (`screens/main_screen.dart`).
 
-**To try the app,** log in with any email and a password of 8 or more
-characters. Checking them against saved accounts comes with the database.
+## Milestone 3: accounts with Firebase
 
-**Packages:** `record` (the microphone), `pitch_detector_dart` (finds the
+The app is connected to a Firebase project (Android, with
+`flutterfire configure`). The accounts are kept by **Firebase
+Authentication**, and each user's name is saved in **Cloud Firestore**, in
+the document `users/{uid}`.
+
+| Screen | File | What it does with Firebase |
+|---|---|---|
+| Sign up | `screens/sign_up_screen.dart` | Creates the account (email + password) and saves the name in Firestore |
+| Log in | `screens/login_screen.dart` | Checks the email and password; shows a message when they are wrong |
+| Reset password | `screens/reset_password_screen.dart` | "Forgot password?": Firebase emails a link to choose a new password |
+| Profile | `screens/profile_screen.dart` | Reads the name from Firestore; Change password sends the reset link; Log out signs out |
+| Edit profile | `screens/edit_profile_screen.dart` | Changes the name in Firestore |
+
+**To try the app,** sign up with an email and a password of 8 or more
+characters, then log in with them. Use an email you can open to receive the
+reset link.
+
+**Packages:** `firebase_core`, `firebase_auth` and `cloud_firestore`
+(Firebase), `record` (the microphone), `pitch_detector_dart` (finds the
 note's frequency in the sound), and Flutter's own `flutter_localizations`
 (Arabic, right to left).
 
@@ -67,11 +79,12 @@ note's frequency in the sound), and Flutter's own `flutter_localizations`
 
 ```
 lib/
-├── main.dart     starts the app: language, theme and named routes
+├── main.dart     starts Firebase, then the app: language, theme and named routes
+├── firebase_options.dart   made by flutterfire configure: which Firebase project to use
 ├── screens/      one file per screen
 ├── widgets/      small widgets the screens share
 ├── logic/        the app's functions: microphone, finding notes, form checks
 ├── data/         the notes, the texts in both languages, what the app remembers
-├── models/       MusicNote, NoteReading, Account
+├── models/       MusicNote, NoteReading
 └── theme/        colours and theme
 ```

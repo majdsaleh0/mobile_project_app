@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../data/app_state.dart';
 import '../data/app_texts.dart';
 import '../theme/app_colors.dart';
@@ -16,6 +18,25 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
+  // The signed-in user (we only reach this screen after log in or sign up).
+  final User user = FirebaseAuth.instance.currentUser!;
+
+  // Reference to the profile document:  users/{uid}
+  late final DocumentReference<Map<String, dynamic>> userDoc;
+
+  // Reading the profile. Made in initState (not inside build), so the app
+  // does not ask Firestore again every time the screen rebuilds.
+  late Future<DocumentSnapshot<Map<String, dynamic>>> profileFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    userDoc = FirebaseFirestore.instance.collection('users').doc(user.uid);
+
+    // READ ONCE: get() returns the document one time.
+    profileFuture = userDoc.get();
+  }
+
   Future<void> openReference() async {
     int? chosen = await Navigator.push<int>(
       context,
@@ -35,17 +56,38 @@ class _ProfileScreenState extends State<ProfileScreen> {
     appLanguage.value = appLanguage.value == 'en' ? 'ar' : 'en';
   }
 
-  // Opens a screen, then redraws this one: the name, email or password
-  // may have changed there.
+  // Opens a screen, then reads the profile again: the name may have
+  // changed there.
   Future<void> openAndRefresh(String routeName) async {
     await Navigator.pushNamed(context, routeName);
     if (mounted) {
-      setState(() {});
+      setState(() {
+        profileFuture = userDoc.get();
+      });
     }
   }
 
-  void logOut() {
-    currentUser = null;
+  // Change password: Firebase sends an email with a link to choose a new
+  // password, to the signed-in user's own email.
+  Future<void> changePassword() async {
+    try {
+      await FirebaseAuth.instance.sendPasswordResetEmail(email: user.email!);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr(context, 'passwordLinkSent'))),
+      );
+    } on FirebaseAuthException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('${tr(context, 'error')}: ${e.message}')),
+      );
+    }
+  }
+
+  // Signs the user out and returns to the Log in screen.
+  Future<void> logOut() async {
+    await FirebaseAuth.instance.signOut();
+    if (!mounted) return;
     Navigator.pushAndRemoveUntil(
       context,
       MaterialPageRoute(builder: (context) => LoginScreen()),
@@ -74,13 +116,40 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           ),
           SizedBox(height: 12),
-          Text(
-            currentUser?.name ?? '',
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.headlineMedium,
+
+          // The name: FutureBuilder (read once from Firestore).
+          FutureBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+            future: profileFuture,
+            builder: (context, snapshot) {
+              // Still loading.
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return Text(
+                  tr(context, 'loadingProfile'),
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                );
+              }
+              // No profile (for example, an account made before Firestore).
+              if (!snapshot.hasData || !snapshot.data!.exists) {
+                return Text(
+                  tr(context, 'welcome'),
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.headlineMedium,
+                );
+              }
+              // data() gives the document's fields as a Map.
+              final data = snapshot.data!.data()!;
+              return Text(
+                '${data['name']}',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.headlineMedium,
+              );
+            },
           ),
+
+          // The email of the signed-in user (from Authentication).
           Text(
-            currentUser?.email ?? '',
+            user.email ?? '',
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium,
           ),
@@ -145,9 +214,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ProfileTile(
                   icon: Icons.lock_outline,
                   title: tr(context, 'changePassword'),
-                  onTap: () {
-                    openAndRefresh('/changePassword');
-                  },
+                  onTap: changePassword,
                 ),
               ],
             ),

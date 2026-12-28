@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import '../data/app_state.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../data/app_texts.dart';
 import '../logic/validators.dart';
-import '../models/account.dart';
 import '../widgets/app_logo.dart';
 import '../widgets/app_text_field.dart';
 import '../widgets/primary_button.dart';
 import '../widgets/text_link_row.dart';
 import 'main_screen.dart';
+import 'reset_password_screen.dart';
 import 'sign_up_screen.dart';
 
 // Log in with email and password.
@@ -26,62 +26,49 @@ class _LoginScreenState extends State<LoginScreen> {
   TextEditingController emailController = TextEditingController();
   TextEditingController passwordController = TextEditingController();
 
-  // Any email and password in the right format log in: a real email,
-  // and a password of at least 8 characters. Checking them against saved
-  // accounts comes with the database (phase 3).
-  void logIn() {
-    // Shows the errors under the fields, and stops, if something is wrong.
-    if (!formKey.currentState!.validate()) {
-      return;
-    }
+  // Signs in an existing user with email and password.
+  Future<void> logIn() async {
+    // Stop if any field is invalid (error messages appear under the fields).
+    if (!formKey.currentState!.validate()) return;
 
-    String email = emailController.text.trim().toLowerCase();
+    String email = emailController.text.trim();
 
-    // An account made with Sign up keeps its name. Any other email gets a
-    // new account, named after the part before the @ ("majd@..." -> "majd").
-    Account? found;
-    for (Account account in accounts) {
-      if (account.email.toLowerCase() == email) {
-        found = account;
-      }
-    }
-    if (found == null) {
-      found = Account(
-        name: email.split('@').first,
+    try {
+      // Ask Firebase to check the email and password.
+      await FirebaseAuth.instance.signInWithEmailAndPassword(
         email: email,
         password: passwordController.text,
       );
-      accounts.add(found);
+
+      // After "await", make sure this screen is still open before using context.
+      if (!mounted) return;
+
+      // Login succeeded: go to the app and remove the welcome and log in
+      // screens, so the back button does not return to them.
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (context) => MainScreen()),
+        (route) => false,
+      );
+    } on FirebaseAuthException catch (e) {
+      // e.code tells us what went wrong.
+      if (!mounted) return;
+      String message;
+      if (e.code == 'invalid-credential' ||
+          e.code == 'wrong-password' ||
+          e.code == 'user-not-found') {
+        message = tr(context, 'wrongEmailOrPassword');
+      } else if (e.code == 'invalid-email') {
+        message = tr(context, 'enterValidEmail');
+      } else if (e.code == 'too-many-requests') {
+        message = tr(context, 'tooManyAttempts');
+      } else {
+        message = '${tr(context, 'error')}: ${e.message}';
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message)),
+      );
     }
-    currentUser = found;
-
-    // Go to the app and remove the welcome and log in screens, so the
-    // back button does not return to them.
-    Navigator.pushAndRemoveUntil(
-      context,
-      MaterialPageRoute(builder: (context) => MainScreen()),
-      (route) => false,
-    );
-  }
-
-  void showForgotPassword() {
-    showDialog(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: Text(tr(context, 'forgotPassword')),
-          content: Text(tr(context, 'forgotPasswordText')),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.pop(context);
-              },
-              child: Text(tr(context, 'ok')),
-            ),
-          ],
-        );
-      },
-    );
   }
 
   @override
@@ -133,8 +120,12 @@ class _LoginScreenState extends State<LoginScreen> {
                   isPassword: true,
                   controller: passwordController,
                   validator: (value) {
-                    // The password format: at least 8 characters.
-                    return checkNewPassword(context, value);
+                    // Firebase checks the password itself; here we only
+                    // make sure the box is not empty.
+                    if (value == null || value.isEmpty) {
+                      return tr(context, 'enterPassword');
+                    }
+                    return null;
                   },
                 ),
               ],
@@ -145,7 +136,15 @@ class _LoginScreenState extends State<LoginScreen> {
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               TextButton(
-                onPressed: showForgotPassword,
+                onPressed: () {
+                  // Open the Reset password screen.
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => ResetPasswordScreen(),
+                    ),
+                  );
+                },
                 child: Text(tr(context, 'forgotPassword')),
               ),
             ],

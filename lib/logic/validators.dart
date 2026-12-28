@@ -22,7 +22,7 @@ String? checkEmail(BuildContext context, String? value) {
   return null;
 }
 
-// The password format: at least 8 characters.
+// A new password (Sign up): at least 8 characters.
 String? checkNewPassword(BuildContext context, String? value) {
   if (value == null || value.length < 8) {
     return tr(context, 'passwordShort');

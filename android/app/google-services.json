@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "822675155043",
+    "project_id": "majdproject-ba0ee",
+    "storage_bucket": "majdproject-ba0ee.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:822675155043:android:b3d42cddd7cd6d1717b056",
+        "android_client_info": {
+          "package_name": "com.example.mobile_project_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCfTwMqrA4ZI-tRgi4Z5ITKEwGUpEojLjg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

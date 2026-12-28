@@ -44,7 +44,6 @@ String octaveName(BuildContext context, int octave) {
 
 final Map<String, Map<String, String>> appTexts = {
   // ─── Shared ─────────────────────────────────────────────
-  'ok': {'en': 'OK', 'ar': 'حسناً'},
   'save': {'en': 'Save', 'ar': 'حفظ'},
 
   // ─── Welcome ────────────────────────────────────────────
@@ -83,9 +82,21 @@ final Map<String, Map<String, String>> appTexts = {
   'password': {'en': 'Password', 'ar': 'كلمة المرور'},
   'passwordHint': {'en': 'Your password', 'ar': 'كلمة المرور الخاصة بك'},
   'forgotPassword': {'en': 'Forgot password?', 'ar': 'نسيت كلمة المرور؟'},
-  'forgotPasswordText': {
-    'en': 'Resetting a forgotten password will be available soon.',
-    'ar': 'استعادة كلمة المرور المنسية ستتوفر قريباً.',
+  'resetPassword': {'en': 'Reset password', 'ar': 'إعادة تعيين كلمة المرور'},
+  'resetPasswordText': {
+    'en':
+        'Enter your email and we will send you a link to reset your '
+        'password.',
+    'ar': 'أدخل بريدك الإلكتروني وسنرسل لك رابطاً لإعادة تعيين كلمة المرور.',
+  },
+  'sendResetLink': {'en': 'Send reset link', 'ar': 'إرسال رابط إعادة التعيين'},
+  'resetLinkSent': {
+    'en':
+        'If this email is registered, a reset link has been sent. Check '
+        'your inbox (and spam folder).',
+    'ar':
+        'إذا كان هذا البريد مسجلاً فقد أُرسل رابط إعادة التعيين. تحقق من '
+        'بريدك الوارد (ومجلد الرسائل غير المرغوب فيها).',
   },
   'logIn': {'en': 'Log in', 'ar': 'تسجيل الدخول'},
   'noAccount': {'en': "Don't have an account?", 'ar': 'ليس لديك حساب؟'},
@@ -107,6 +118,20 @@ final Map<String, Map<String, String>> appTexts = {
     'en': 'This email already has an account',
     'ar': 'هذا البريد الإلكتروني لديه حساب بالفعل',
   },
+  'accountCreated': {
+    'en': 'Account created successfully',
+    'ar': 'تم إنشاء الحساب بنجاح',
+  },
+  'error': {'en': 'Error', 'ar': 'خطأ'},
+  'wrongEmailOrPassword': {
+    'en': 'Incorrect email or password',
+    'ar': 'البريد الإلكتروني أو كلمة المرور غير صحيحة',
+  },
+  'tooManyAttempts': {
+    'en': 'Too many attempts. Please try again later',
+    'ar': 'محاولات كثيرة. حاول مرة أخرى لاحقاً',
+  },
+  'databaseError': {'en': 'Database error', 'ar': 'خطأ في قاعدة البيانات'},
 
   // ─── Form checks ────────────────────────────────────────
   'enterName': {'en': 'Please enter your name', 'ar': 'يُرجى إدخال اسمك'},
@@ -118,6 +143,10 @@ final Map<String, Map<String, String>> appTexts = {
     'en': 'Please enter a valid email',
     'ar': 'يُرجى إدخال بريد إلكتروني صحيح',
   },
+  'enterPassword': {
+    'en': 'Please enter your password',
+    'ar': 'يُرجى إدخال كلمة المرور',
+  },
   'passwordShort': {
     'en': 'The password needs at least 8 characters',
     'ar': 'كلمة المرور يجب أن تكون 8 أحرف على الأقل',
@@ -125,10 +154,6 @@ final Map<String, Map<String, String>> appTexts = {
   'passwordsDontMatch': {
     'en': "The passwords don't match",
     'ar': 'كلمتا المرور غير متطابقتين',
-  },
-  'wrongCurrentPassword': {
-    'en': 'The current password is wrong',
-    'ar': 'كلمة المرور الحالية غير صحيحة',
   },
 
   // ─── Home (the tuner) ───────────────────────────────────
@@ -153,6 +178,19 @@ final Map<String, Map<String, String>> appTexts = {
 
   // ─── Profile ────────────────────────────────────────────
   'profile': {'en': 'Profile', 'ar': 'الملف الشخصي'},
+  'passwordLinkSent': {
+    'en':
+        'We sent a link to your email to change your password. Check your '
+        'inbox (and spam folder).',
+    'ar':
+        'أرسلنا رابطاً إلى بريدك الإلكتروني لتغيير كلمة المرور. تحقق من '
+        'بريدك الوارد (ومجلد الرسائل غير المرغوب فيها).',
+  },
+  'loadingProfile': {
+    'en': 'Loading profile...',
+    'ar': 'جارٍ تحميل الملف الشخصي...',
+  },
+  'welcome': {'en': 'Welcome!', 'ar': 'أهلاً بك!'},
   'mySettings': {'en': 'My settings', 'ar': 'إعداداتي'},
   'tuningFrequency': {'en': 'Tuning frequency', 'ar': 'تردد الدوزان'},
   'language': {'en': 'Language', 'ar': 'اللغة'},
@@ -160,8 +198,6 @@ final Map<String, Map<String, String>> appTexts = {
   'account': {'en': 'Account', 'ar': 'الحساب'},
   'editProfile': {'en': 'Edit profile', 'ar': 'تعديل الملف الشخصي'},
   'changePassword': {'en': 'Change password', 'ar': 'تغيير كلمة المرور'},
-  'currentPassword': {'en': 'Current password', 'ar': 'كلمة المرور الحالية'},
-  'newPassword': {'en': 'New password', 'ar': 'كلمة المرور الجديدة'},
   'logOut': {'en': 'Log out', 'ar': 'تسجيل الخروج'},
 
   // ─── Tuning frequency ───────────────────────────────────

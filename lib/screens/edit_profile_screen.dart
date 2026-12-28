@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import '../data/app_state.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../data/app_texts.dart';
 import '../logic/validators.dart';
-import '../models/account.dart';
 import '../widgets/app_text_field.dart';
 import '../widgets/primary_button.dart';
 
-// Change the name and email of the logged-in account.
+// Change the name of the logged-in account (saved in Firestore).
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key});
 
@@ -17,45 +17,48 @@ class EditProfileScreen extends StatefulWidget {
 class _EditProfileScreenState extends State<EditProfileScreen> {
   final formKey = GlobalKey<FormState>();
 
-  // Start with the account's name and email already in the boxes.
-  TextEditingController nameController = TextEditingController(
-    text: currentUser?.name,
-  );
-  TextEditingController emailController = TextEditingController(
-    text: currentUser?.email,
-  );
+  TextEditingController nameController = TextEditingController();
 
-  bool emailTaken = false;
+  // The signed-in user, and their profile document:  users/{uid}
+  final User user = FirebaseAuth.instance.currentUser!;
+  late final DocumentReference<Map<String, dynamic>> userDoc;
 
-  void save() {
-    setState(() {
-      emailTaken = false;
-    });
+  @override
+  void initState() {
+    super.initState();
+    userDoc = FirebaseFirestore.instance.collection('users').doc(user.uid);
+    loadName();
+  }
 
-    if (!formKey.currentState!.validate()) {
-      return;
+  // READ ONCE: start with the saved name already in the box.
+  Future<void> loadName() async {
+    DocumentSnapshot<Map<String, dynamic>> snapshot = await userDoc.get();
+    if (!mounted) return;
+    if (snapshot.exists) {
+      nameController.text = snapshot.data()!['name'];
     }
+  }
 
-    // The new email must not belong to another account.
-    String email = emailController.text.trim().toLowerCase();
-    for (Account account in accounts) {
-      if (account != currentUser && account.email.toLowerCase() == email) {
-        setState(() {
-          emailTaken = true;
-        });
-        return;
-      }
+  // UPDATE: change only the 'name' field of the profile.
+  Future<void> save() async {
+    if (!formKey.currentState!.validate()) return;
+
+    try {
+      await userDoc.update({'name': nameController.text.trim()});
+      if (!mounted) return;
+      Navigator.pop(context); // back to the profile
+    } on FirebaseException catch (e) {
+      // Errors from Firestore (for example: permission-denied = check the rules).
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('${tr(context, 'databaseError')}: ${e.code}')),
+      );
     }
-
-    currentUser!.name = nameController.text.trim();
-    currentUser!.email = email;
-    Navigator.pop(context); // back to the profile
   }
 
   @override
   void dispose() {
     nameController.dispose();
-    emailController.dispose();
     super.dispose();
   }
 
@@ -68,39 +71,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         children: [
           Form(
             key: formKey,
-            child: Column(
-              children: [
-                AppTextField(
-                  label: tr(context, 'fullName'),
-                  hint: tr(context, 'nameHint'),
-                  icon: Icons.person_outline,
-                  controller: nameController,
-                  validator: (value) {
-                    return checkName(context, value);
-                  },
-                ),
-                SizedBox(height: 14),
-                AppTextField(
-                  label: tr(context, 'email'),
-                  hint: 'name@example.com',
-                  icon: Icons.email_outlined,
-                  controller: emailController,
-                  validator: (value) {
-                    return checkEmail(context, value);
-                  },
-                ),
-              ],
+            child: AppTextField(
+              label: tr(context, 'fullName'),
+              hint: tr(context, 'nameHint'),
+              icon: Icons.person_outline,
+              controller: nameController,
+              validator: (value) {
+                return checkName(context, value);
+              },
             ),
           ),
-          if (emailTaken)
-            Container(
-              padding: EdgeInsets.only(top: 12),
-              child: Text(
-                tr(context, 'emailTaken'),
-                textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.redAccent),
-              ),
-            ),
           SizedBox(height: 28),
           PrimaryButton(
             label: tr(context, 'save'),
